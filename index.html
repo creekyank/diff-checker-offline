@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Offline Text, Code &amp; JSON Diff Checker (No Upload) | 离线文本与代码差异对比工具</title>
+  <meta name="description" content="Compare two texts, config files, code snippets, or JSON payloads 100% locally in your browser with LCS line-by-line diff highlighting. Zero cloud uploads, safe for proprietary code &amp; contracts.">
+  <meta name="keywords" content="offline diff checker, code compare no upload, json diff tool local, text comparison tool privacy, 离线文本对比, 代码Diff工具">
+  <meta property="og:title" content="Offline Text, Code &amp; JSON Diff Checker — Zero Uploads">
+  <meta property="og:description" content="Line-by-line LCS diff highlighter running 100% inside your browser for proprietary code, configs, and contracts.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://creekyank.github.io/diff-checker-offline/">
+  <link rel="canonical" href="https://creekyank.github.io/diff-checker-offline/">
+  <style>
+    :root { --bg:#0b1120; --panel:#111827; --border:#1f2937; --ink:#f8fafc; --muted:#94a3b8; --blue:#38bdf8; --accent:#2563eb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    .wrap { max-width:1100px; margin:0 auto; padding:20px 16px 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+    h1 { margin:0; font-size:21px; }
+    .sub { color:var(--muted); font-size:13px; margin-top:3px; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:8px; border:1px solid #334155; background:var(--panel); color:var(--ink); font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--accent); border-color:#3b82f6; color:#fff; }
+    .btn-kofi { background:#e11d48; border-color:#fb7185; color:#fff; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    @media (max-width:780px) { .grid2 { grid-template-columns:1fr; } }
+    textarea { width:100%; min-height:200px; background:#020617; color:#e2e8f0; border:1px solid #1e293b; border-radius:10px; padding:10px; font-family:Consolas,Menlo,monospace; font-size:12.5px; }
+    .diff-box { background:#020617; border:1px solid var(--border); border-radius:12px; padding:10px; font-family:Consolas,Menlo,monospace; font-size:12.5px; overflow-x:auto; margin-bottom:16px; }
+    .d-line { padding:2px 8px; white-space:pre; }
+    .d-add { background:rgba(34,197,94,0.18); color:#86efac; }
+    .d-del { background:rgba(239,68,68,0.20); color:#fca5a5; }
+    .d-eq { color:#94a3b8; }
+    .footer-links { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px; }
+    a { color:var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Offline Text, Code &amp; JSON Diff Checker</h1>
+        <div class="sub">100% Local Browser LCS Diff Engine · Safe for Confidential Configs, Contracts &amp; Source Code</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn" href="https://creekyank.github.io/">All Free Tools</a>
+        <a class="btn btn-kofi" href="https://ko-fi.com/creekyank" target="_blank" rel="noopener">Support on Ko-fi</a>
+      </div>
+    </header>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+      <button class="btn btn-primary" onclick="runDiff()">Compare Now</button>
+      <label style="font-size:13px;color:var(--muted);"><input id="ignore-ws" type="checkbox" onchange="runDiff()"> Ignore leading/trailing whitespace</label>
+      <span id="summary" style="font-size:13px;color:var(--blue);"></span>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <div class="sub" style="margin-bottom:4px;">Original Text (A)</div>
+        <textarea id="a-in" oninput="runDiff()">server_host = 127.0.0.1
+port = 8080
+debug = true
+price_usd = 12.00
+cache = memory</textarea>
+      </div>
+      <div>
+        <div class="sub" style="margin-bottom:4px;">Modified Text (B)</div>
+        <textarea id="b-in" oninput="runDiff()">server_host = 0.0.0.0
+port = 8080
+debug = false
+price_usd = 5.00
+cache = memory
+tls_enabled = true</textarea>
+      </div>
+    </div>
+
+    <div id="diff-out" class="diff-box"></div>
+
+    <div class="footer-links">
+      <div>
+        <strong>More Free Offline Tools:</strong>
+        <a href="https://creekyank.github.io/json-csv-sql-offline-studio/">JSON/CSV/SQL Studio</a> ·
+        <a href="https://creekyank.github.io/word-counter-case-converter-offline/">Word Counter</a> ·
+        <a href="https://creekyank.github.io/regex-cron-jwt-dev-toolbox/">Dev Privacy Toolbox</a>
+      </div>
+      <div><a href="https://ko-fi.com/creekyank/shop" target="_blank" rel="noopener">Early-Bird Offline Packs ($5+) →</a></div>
+    </div>
+  </div>
+
+  <script>
+    function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+    function lcsDiff(a, b, norm) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Int32Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = norm(a[i]) === norm(b[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const res = [];
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (norm(a[i]) === norm(b[j])) { res.push({ t: "eq", line: b[j] }); i++; j++; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { res.push({ t: "del", line: a[i] }); i++; }
+        else { res.push({ t: "add", line: b[j] }); j++; }
+      }
+      while (i < m) { res.push({ t: "del", line: a[i++] }); }
+      while (j < n) { res.push({ t: "add", line: b[j++] }); }
+      return res;
+    }
+
+    function runDiff() {
+      const a = document.getElementById("a-in").value.replace(/\r\n/g, "\n").split("\n");
+      const b = document.getElementById("b-in").value.replace(/\r\n/g, "\n").split("\n");
+      const ign = document.getElementById("ignore-ws").checked;
+      const norm = s => ign ? s.trim() : s;
+      const diff = lcsDiff(a, b, norm);
+      let adds = 0, dels = 0;
+      document.getElementById("diff-out").innerHTML = diff.map(d => {
+        if (d.t === "add") { adds++; return `<div class="d-line d-add">+ ${esc(d.line)}</div>`; }
+        if (d.t === "del") { dels++; return `<div class="d-line d-del">- ${esc(d.line)}</div>`; }
+        return `<div class="d-line d-eq">  ${esc(d.line)}</div>`;
+      }).join("");
+      document.getElementById("summary").textContent = `+${adds} added / -${dels} removed`;
+    }
+
+    runDiff();
+  </script>
+</body>
+</html>
